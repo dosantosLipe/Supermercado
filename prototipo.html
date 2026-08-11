@@ -1,0 +1,1171 @@
+<title>Rótulo — Plataforma de Etiquetas Eletrônicas</title>
+<style>
+  :root {
+    --bg: #110B09; --surface: #171110; --surface-2: #1F1815; --glass: rgba(255,247,238,.05); --glass-strong: rgba(255,247,238,.08);
+    --ink: #F7F3EC; --ink-secondary: #ACA299; --muted: #736A61;
+    --border: rgba(255,247,238,.12); --border-strong: rgba(255,247,238,.22);
+    --accent: #1C9950; --accent-ink: #06120A; --red: #E8543F; --amber: #D9A02A;
+    --brand: #D4402A; --brand-ink: #FFFFFF; --brand-glow: rgba(212,64,42,.34);
+    --gold: #F2B33D; --gold-ink: #241C05;
+    --accent-glow: rgba(28,153,80,.35);
+    --shadow: 0 24px 60px rgba(0,0,0,.55);
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --sans-display: "Segoe UI Rounded", "SF Pro Rounded", ui-rounded, "Century Gothic", var(--sans);
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, "Liberation Mono", monospace;
+  }
+  :root[data-theme="light"] {
+    --bg: #FBF5E9; --surface: #FFFDF8; --surface-2: #F4EBDA; --glass: rgba(40,25,10,.035); --glass-strong: rgba(40,25,10,.055);
+    --ink: #221A12; --ink-secondary: #6E6155; --muted: #928675;
+    --border: rgba(40,25,10,.10); --border-strong: rgba(40,25,10,.18);
+    --accent: #0A8F52; --accent-ink: #FFFFFF; --red: #D7362B; --amber: #B9791F;
+    --brand: #C6341F; --brand-ink: #FFFFFF; --brand-glow: rgba(198,52,31,.16);
+    --accent-glow: rgba(10,143,82,.18);
+    --shadow: 0 24px 60px rgba(60,35,10,.12);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--ink); font-family: var(--sans);
+    -webkit-font-smoothing: antialiased; line-height: 1.5; letter-spacing: -.006em;
+  }
+  ::selection { background: var(--brand); color: var(--brand-ink); }
+  a { color: inherit; }
+  button { font-family: inherit; }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .tab-num { font-variant-numeric: tabular-nums; }
+
+  h1, h2, h3, h4 { font-family: var(--sans-display); font-weight: 800; margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+
+  .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s cubic-bezier(.16,.8,.3,1), transform .7s cubic-bezier(.16,.8,.3,1); }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+
+  /* ---------- shell ---------- */
+  .shell { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  .full { width: 100%; }
+
+  header.topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: color-mix(in srgb, var(--bg) 62%, transparent);
+    backdrop-filter: blur(20px) saturate(1.5); -webkit-backdrop-filter: blur(20px) saturate(1.5);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner { max-width: 1180px; margin: 0 auto; padding: 0 24px; height: 52px; display: flex; align-items: center; gap: 8px; }
+  .brand { display: flex; align-items: center; gap: 9px; font-family: var(--sans-display); font-weight: 800; font-size: .98rem; white-space: nowrap; margin-right: 20px; letter-spacing: -.005em; }
+  .brand-mark { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; color: var(--brand); flex: none; }
+  .brand-mark svg { width: 100%; height: 100%; }
+
+  nav.tabs { display: flex; gap: 2px; flex: 1; overflow-x: auto; scrollbar-width: none; }
+  nav.tabs::-webkit-scrollbar { display: none; }
+  nav.tabs button {
+    border: none; background: transparent; color: var(--ink-secondary);
+    font-size: .8rem; font-weight: 500; padding: 7px 13px; border-radius: 980px;
+    cursor: pointer; transition: color .15s ease, background .15s ease; white-space: nowrap; letter-spacing: -.005em;
+  }
+  nav.tabs button:hover { color: var(--ink); }
+  nav.tabs button.active { color: var(--ink); background: var(--glass-strong); box-shadow: inset 0 -2px 0 var(--brand); }
+  .nav-badge { display: inline-block; min-width: 15px; height: 15px; padding: 0 4px; background: var(--red); color: #fff; font-size: .6rem; font-weight: 700; line-height: 15px; text-align: center; border-radius: 980px; margin-left: 5px; vertical-align: 1px; }
+  .theme-toggle {
+    margin-left: auto; border: 1px solid var(--border); background: var(--glass); color: var(--ink-secondary);
+    border-radius: 980px; padding: 6px 13px; font-size: .74rem; cursor: pointer; font-weight: 600; flex: none;
+    transition: border-color .15s ease, color .15s ease;
+  }
+  .theme-toggle:hover { color: var(--ink); border-color: var(--border-strong); }
+
+  section.view { display: none; }
+  section.view.active { display: block; }
+  #view-overview.active { display: block; }
+  .app-view { padding: 108px 0 110px; }
+
+  .eyebrow { font-size: .74rem; font-weight: 600; letter-spacing: .04em; color: var(--muted); }
+  .eyebrow.accent { color: var(--brand); }
+
+  /* ---------- buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+    border-radius: 980px; font-weight: 600; font-size: .86rem; padding: 11px 20px;
+    border: 1px solid var(--border-strong); background: var(--glass); color: var(--ink);
+    transition: transform .15s cubic-bezier(.16,.8,.3,1), background .15s ease, border-color .15s ease;
+  }
+  .btn:hover { background: var(--glass-strong); }
+  .btn:active { transform: scale(.96); }
+  .btn-primary { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+  .btn-primary:hover { background: color-mix(in srgb, var(--brand) 86%, white 14%); }
+  .btn-ghost { border-color: transparent; background: transparent; padding: 11px 8px; }
+  .btn-sm { padding: 6px 13px; font-size: .76rem; border-radius: 980px; }
+  .btn:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, [contenteditable]:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; }
+  .glass { background: var(--glass); border: 1px solid var(--border); border-radius: 20px; backdrop-filter: blur(16px); }
+
+  /* ============ HERO ============ */
+  .hero-band { background: radial-gradient(ellipse 90% 60% at 50% 0%, color-mix(in srgb, var(--brand) 14%, transparent), transparent), var(--bg); padding: 168px 24px 64px; text-align: center; overflow: hidden; position: relative; }
+  .hero-band::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 7px; background: repeating-linear-gradient(-45deg, var(--brand) 0 16px, var(--gold) 16px 32px); }
+  .hero-band .eyebrow { display: block; margin-bottom: 18px; }
+  .hero-band h1 { font-size: clamp(2.4rem, 6vw, 4.6rem); line-height: 1.03; max-width: 15ch; margin: 0 auto; }
+  .hero-band .lede { font-size: clamp(1.02rem, 2vw, 1.3rem); color: var(--ink-secondary); max-width: 40ch; margin: 22px auto 34px; }
+  .cta-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+  .hero-stage { max-width: 460px; margin: 76px auto 0; perspective: 1400px; }
+  .hero-tilt { transform-style: preserve-3d; transition: transform .25s cubic-bezier(.16,.8,.3,1); }
+  .hero-visual-glow { position: relative; }
+  .hero-visual-glow::before {
+    content: ""; position: absolute; inset: -60px; z-index: -1;
+    background: radial-gradient(closest-side, var(--brand-glow), transparent 70%); filter: blur(6px);
+  }
+  .hero-eink-stack { position: relative; }
+  .hero-eink-stack .eink { position: relative; z-index: 2; }
+  .hero-eink-stack .eink.ghost { position: absolute; inset: 0; z-index: 1; transform: translate(16px, 20px) scale(.97); opacity: .35; filter: blur(.4px); }
+
+  .scroll-cue { margin: 56px auto 0; width: 22px; height: 34px; border: 1.5px solid var(--border-strong); border-radius: 12px; position: relative; opacity: .6; }
+  .scroll-cue::before { content: ""; position: absolute; top: 6px; left: 50%; width: 3px; height: 7px; background: var(--ink-secondary); border-radius: 2px; transform: translateX(-50%); animation: scrollcue 1.8s ease infinite; }
+  @keyframes scrollcue { 0% { opacity: 1; transform: translate(-50%,0); } 70% { opacity: 0; transform: translate(-50%,9px); } 100% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .scroll-cue::before { animation: none; } }
+
+  /* ---------- spec strip ---------- */
+  .band { padding: 90px 24px; }
+  .band-alt { background: var(--surface-2); }
+  .stat-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; max-width: 1132px; margin: 0 auto; }
+  @media (max-width: 720px) { .stat-strip { grid-template-columns: repeat(2, 1fr); } }
+  .stat-strip .stat { background: var(--bg); padding: 30px 22px; text-align: center; }
+  :root[data-theme="light"] .stat-strip .stat { background: var(--surface); }
+  .stat .stat-num { font-family: var(--sans-display); font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 800; letter-spacing: -.01em; }
+  .stat .stat-lbl { font-size: .82rem; color: var(--muted); margin-top: 6px; }
+
+  /* ---------- problem / solution ---------- */
+  .section-title { text-align: center; max-width: 620px; margin: 0 auto 52px; }
+  .section-title h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); }
+  .section-title p { color: var(--ink-secondary); font-size: 1.02rem; margin-top: 14px; }
+
+  .compare-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 1000px; margin: 0 auto; }
+  @media (max-width: 780px) { .compare-row { grid-template-columns: 1fr; } }
+  .compare-row .card { padding: 32px 30px; }
+  .compare-row .card.neg { border-color: color-mix(in srgb, var(--red) 30%, var(--border)); }
+  .compare-row .card.pos { border-color: color-mix(in srgb, var(--accent) 30%, var(--border)); }
+  .compare-row .tag { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .05em; padding: 4px 10px; border-radius: 980px; margin-bottom: 16px; }
+  .compare-row .card.neg .tag { background: color-mix(in srgb, var(--red) 16%, transparent); color: var(--red); }
+  .compare-row .card.pos .tag { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+  .compare-row h3 { font-size: 1.2rem; margin-bottom: 16px; }
+  .compare-row ul { margin: 0; padding: 0; list-style: none; }
+  .compare-row li { padding: 11px 0; border-top: 1px solid var(--border); color: var(--ink-secondary); font-size: .92rem; display: flex; gap: 10px; }
+  .compare-row li:first-child { border-top: none; }
+  .compare-row li::before { content: "–"; color: var(--muted); flex: none; }
+  .compare-row .card.pos li::before { content: "✓"; color: var(--accent); }
+
+  /* ---------- feature bands ---------- */
+  .feature-band { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: center; max-width: 1080px; margin: 0 auto; padding: 90px 24px; }
+  @media (max-width: 860px) { .feature-band { grid-template-columns: 1fr; gap: 36px; padding: 64px 24px; } }
+  .feature-band.rev .f-text { order: 2; }
+  .feature-band.rev .f-visual { order: 1; }
+  @media (max-width: 860px) { .feature-band.rev .f-text, .feature-band.rev .f-visual { order: 0; } }
+  .f-text .eyebrow { margin-bottom: 14px; }
+  .f-text h3 { font-size: clamp(1.5rem, 2.6vw, 2rem); margin-bottom: 16px; }
+  .f-text p { color: var(--ink-secondary); font-size: 1rem; max-width: 42ch; margin-bottom: 22px; }
+  .f-visual { display: flex; align-items: center; justify-content: center; }
+  .f-num { font-family: var(--sans-display); font-size: clamp(3.2rem, 7vw, 5.2rem); font-weight: 800; letter-spacing: -.015em; line-height: 1; }
+  .f-num .unit { font-size: .34em; font-weight: 700; color: var(--ink-secondary); margin-left: 6px; }
+  .f-num.accent { color: var(--brand); }
+  .f-num.money { color: var(--accent); }
+  .f-num.strike { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 3px; text-decoration-color: var(--red); font-size: clamp(1.8rem, 4vw, 2.6rem); display: block; }
+  .f-formula { font-family: var(--mono); font-size: clamp(1.1rem, 2.6vw, 1.55rem); background: var(--surface-2); border: 1px solid var(--border); border-radius: 16px; padding: 26px 30px; text-align: center; }
+  .f-formula .op { color: var(--muted); margin: 0 6px; }
+  .f-formula .v1 { color: var(--ink); } .f-formula .v2 { color: var(--brand); }
+
+  /* ---------- CTA close ---------- */
+  .cta-close { text-align: center; padding: 110px 24px; }
+  .cta-close h2 { font-size: clamp(2rem, 4.4vw, 3rem); max-width: 18ch; margin: 0 auto 26px; }
+
+  footer.proto-foot { padding: 30px 24px 46px; color: var(--muted); font-size: .78rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; max-width: 1180px; margin: 0 auto; border-top: 1px solid var(--border); }
+
+  /* ============ ADMIN ============ */
+  .view-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-bottom: 10px; flex-wrap: wrap; }
+  .view-head h2 { font-size: clamp(1.7rem, 3vw, 2.2rem); }
+  .view-sub { color: var(--ink-secondary); font-size: .94rem; max-width: 68ch; margin: 10px 0 32px; }
+  .view-sub a.link, .view-sub button.link { color: var(--brand); font-weight: 600; text-decoration: none; border: none; background: none; padding: 0; font-size: inherit; cursor: pointer; }
+
+  .toolbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; }
+  .toolbar input[type=search] {
+    flex: 1; min-width: 180px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 11px 15px; color: var(--ink); font-size: .88rem;
+  }
+  .toolbar input[type=search]::placeholder { color: var(--muted); }
+  .kpi-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 24px; }
+  @media (max-width: 760px) { .kpi-row { grid-template-columns: 1fr 1fr; } }
+  .kpi { padding: 18px 20px; }
+  .kpi .k-lbl { font-size: .74rem; color: var(--muted); }
+  .kpi .k-val { font-family: var(--sans-display); font-size: 1.5rem; font-weight: 800; margin-top: 6px; letter-spacing: -.01em; }
+  .kpi .k-val.alert { color: var(--red); }
+
+  table.pricing { width: 100%; border-collapse: collapse; font-size: .87rem; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); }
+  table.pricing th {
+    text-align: left; font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+    font-weight: 700; padding: 14px 16px; border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  table.pricing td { padding: 13px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  table.pricing tr:last-child td { border-bottom: none; }
+  table.pricing tr:hover td { background: var(--glass); }
+  .prod-name { font-weight: 600; cursor: text; border-radius: 6px; padding: 3px 6px; margin: -3px -6px; }
+  .prod-name:hover { background: var(--glass-strong); }
+  .prod-name[contenteditable="true"] { background: var(--surface-2); outline: 1px solid var(--brand); }
+  .prod-cat { display: block; font-size: .74rem; color: var(--muted); margin-top: 1px; font-weight: 400; }
+  .price-edit { font-weight: 700; cursor: text; border-radius: 6px; padding: 3px 7px; margin: -3px -7px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .price-edit:hover { background: var(--glass-strong); }
+  .price-edit[contenteditable="true"] { background: var(--surface-2); outline: 1px solid var(--brand); }
+  .margin-input { width: 54px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 4px 7px; color: var(--ink); font-variant-numeric: tabular-nums; font-family: inherit; }
+  .margin-pill { font-size: .78rem; font-weight: 700; padding: 4px 11px; border-radius: 980px; display: inline-block; font-variant-numeric: tabular-nums; }
+  .margin-ok { background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); }
+  .margin-low { background: color-mix(in srgb, var(--red) 15%, transparent); color: var(--red); }
+  .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+  .sync-dot.syncing { background: var(--red); animation: pulse 1s ease infinite; box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 25%, transparent); }
+  @keyframes pulse { 50% { opacity: .35; } }
+  .row-actions { display: flex; gap: 6px; }
+  .flash { animation: flashbg 1.1s ease; }
+  @keyframes flashbg { 0% { background: color-mix(in srgb, var(--accent) 14%, transparent); } 100% { background: transparent; } }
+
+  /* ---------- category margins ---------- */
+  .cat-margin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+  .cat-margin-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+  .cm-name { font-weight: 700; font-size: .88rem; }
+  .cm-count { font-size: .72rem; color: var(--muted); margin: 3px 0 10px; min-height: 2.2em; }
+  .cm-input-row { display: flex; align-items: center; gap: 5px; font-size: .85rem; font-weight: 600; }
+  .cat-chip { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; font-size: .72rem; line-height: 1; flex: none; box-shadow: 0 1px 3px rgba(0,0,0,.28); }
+  .cat-chip.lg { width: 32px; height: 32px; font-size: 1rem; }
+  .e-top-cat, .p-cat, .cm-name { display: inline-flex; align-items: center; gap: 6px; }
+  .margin-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+  .margin-cat-val { font-size: .82rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .margin-cat-tag { font-size: .65rem; color: var(--muted); margin-left: 5px; font-weight: 500; text-transform: uppercase; letter-spacing: .03em; }
+  .margin-override-btn, .margin-reset { border: none; background: none; color: var(--brand); font-size: .72rem; font-weight: 600; cursor: pointer; padding: 0; }
+  .margin-override-row { display: flex; align-items: center; gap: 7px; }
+  .margin-reset { color: var(--muted); }
+  .margin-reset:hover { color: var(--ink); }
+
+  /* ---------- battery ---------- */
+  .batt-icon { --p: 100%; width: 24px; height: 12px; border: 1.5px solid var(--ink-secondary); border-radius: 3px; position: relative; flex: none; padding: 1.5px; display: inline-flex; align-items: stretch; }
+  .batt-icon::after { content: ""; position: absolute; top: 50%; right: -4px; transform: translateY(-50%); width: 2.5px; height: 6px; background: var(--ink-secondary); border-radius: 0 2px 2px 0; }
+  .batt-icon .batt-fill { display: block; height: 100%; border-radius: 1px; background: var(--accent); width: var(--p); }
+  .batt-icon.low .batt-fill { background: var(--amber); }
+  .batt-icon.crit .batt-fill { background: var(--red); }
+  .batt-icon.low { border-color: var(--amber); }
+  .batt-icon.crit { border-color: var(--red); }
+  .batt-pill { font-size: .74rem; font-weight: 700; padding: 4px 10px; border-radius: 980px; display: inline-block; }
+  .batt-pill.ok { background: color-mix(in srgb, var(--accent) 15%, transparent); color: var(--accent); }
+  .batt-pill.low { background: color-mix(in srgb, var(--amber) 18%, transparent); color: var(--amber); }
+  .batt-pill.crit { background: color-mix(in srgb, var(--red) 15%, transparent); color: var(--red); }
+  .batt-row { display: flex; align-items: center; gap: 8px; }
+  .batt-alert-banner { border-color: color-mix(in srgb, var(--red) 35%, var(--border)); }
+  .eink .e-batt { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: .62rem; color: #55524A; }
+  .eink .e-batt .batt-icon { border-color: #55524A; }
+  .eink .e-batt .batt-icon::after { background: #55524A; }
+  .eink .e-batt .batt-icon.low { border-color: #B9791F; }
+  .eink .e-batt .batt-icon.crit { border-color: #B7472A; }
+
+  .drawer-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.5); backdrop-filter: blur(2px); z-index: 190; display: none; }
+  .drawer-backdrop.open { display: block; }
+  .drawer { position: fixed; top: 0; right: 0; height: 100%; width: min(420px, 92vw); background: var(--surface);
+    border-left: 1px solid var(--border); z-index: 191; transform: translateX(100%); transition: transform .3s cubic-bezier(.16,.8,.3,1);
+    display: flex; flex-direction: column; }
+  .drawer.open { transform: translateX(0); }
+  .drawer-head { padding: 22px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .drawer-body { padding: 8px 24px 24px; overflow-y: auto; }
+  .hist-item { padding: 14px 0; border-bottom: 1px solid var(--border); font-size: .85rem; }
+  .hist-item:last-child { border-bottom: none; }
+  .hist-item .h-top { display: flex; justify-content: space-between; font-weight: 700; font-variant-numeric: tabular-nums; gap: 10px; }
+  .hist-item .h-old { text-decoration: line-through; color: var(--muted); font-weight: 400; }
+  .hist-item .h-meta { color: var(--muted); font-size: .76rem; margin-top: 3px; }
+
+  /* ============ SHELF LABELS ============ */
+  .shelf-rack { background: radial-gradient(ellipse 70% 50% at 50% 0%, color-mix(in srgb, var(--brand) 10%, transparent), transparent), var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 40px; }
+  .shelf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); gap: 20px; }
+  .eink {
+    background: #E7E4D9; color: #17181A; border-radius: 10px; padding: 15px 16px 13px;
+    box-shadow: inset 0 0 0 1px #CDC9B9, 0 14px 28px rgba(0,0,0,.35);
+    position: relative; font-family: var(--sans); min-height: 152px; display: flex; flex-direction: column;
+    transition: box-shadow .3s ease, transform .3s ease;
+  }
+  .eink.updating { box-shadow: inset 0 0 0 2px #B7472A, 0 0 0 5px rgba(183,71,42,.22), 0 14px 28px rgba(0,0,0,.35); }
+  .eink .e-top { display: flex; justify-content: space-between; align-items: center; font-size: .63rem; letter-spacing: .05em; text-transform: uppercase; color: #55524A; }
+  .eink .cat-chip { width: 16px; height: 16px; font-size: .58rem; box-shadow: none; }
+  .eink .e-name { font-weight: 700; font-size: .92rem; margin: 9px 0 2px; line-height: 1.2; min-height: 2.3em; }
+  .eink .e-unit { font-size: .68rem; color: #55524A; }
+  .eink .e-price { font-family: var(--mono); font-weight: 700; font-size: 1.9rem; margin-top: auto; display: flex; align-items: baseline; gap: 6px; }
+  .eink .e-price .cents { font-size: 1.05rem; }
+  .eink .e-price.drop { color: #B7472A; }
+  .eink .e-tag { position: absolute; top: 10px; right: -3px; background: var(--gold); color: var(--gold-ink); font-size: .6rem; font-weight: 800; padding: 4px 10px 4px 15px; letter-spacing: .02em; box-shadow: -2px 2px 6px rgba(0,0,0,.25); clip-path: polygon(9px 0, 100% 0, 100% 100%, 9px 100%, 0 50%); }
+  .eink .e-bars { display: flex; gap: 1.5px; align-items: flex-end; height: 14px; opacity: .5; }
+  .eink .e-bars span { width: 2px; background: #17181A; display: inline-block; }
+  .eink .e-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 9px; }
+  .eink .e-sync { font-size: .62rem; color: #7C786C; font-family: var(--mono); }
+
+  /* ============ CALCULATOR ============ */
+  .calc-grid { display: grid; grid-template-columns: 360px 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 900px) { .calc-grid { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 18px; }
+  .field label { display: flex; justify-content: space-between; font-size: .8rem; color: var(--ink-secondary); margin-bottom: 8px; }
+  .field label b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .field input[type=range] { width: 100%; accent-color: var(--brand); height: 4px; }
+  .scenario-toggle { display: flex; gap: 8px; margin-bottom: 22px; background: var(--surface-2); padding: 4px; border-radius: 12px; }
+  .scenario-toggle button { flex: 1; padding: 9px; border-radius: 9px; border: none; background: transparent; color: var(--ink-secondary); font-size: .82rem; font-weight: 600; cursor: pointer; transition: all .15s ease; }
+  .scenario-toggle button.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+
+  .calc-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; margin-bottom: 20px; }
+  @media (max-width: 640px) { .calc-stats { grid-template-columns: 1fr 1fr; } }
+  .calc-stats .stat { background: var(--surface); padding: 18px 16px; text-align: left; }
+  .calc-stats .stat-num { font-size: 1.32rem; }
+
+  .chart-card { padding: 24px 24px 12px; }
+  .chart-legend { display: flex; gap: 18px; margin-bottom: 8px; font-size: .8rem; color: var(--ink-secondary); }
+  .chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .chart-legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .chart-note { font-size: .78rem; color: var(--muted); margin-top: 12px; }
+
+  .tooltip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font-size: .74rem; padding: 6px 10px; border-radius: 8px; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transition: opacity .1s ease; z-index: 10; font-weight: 600; }
+  .tooltip.show { opacity: 1; }
+
+  @media (prefers-reduced-motion: reduce) { * { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
+</style>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10a4 5 0 0 1 8 0"/><path d="M4 10h16l-1.6 9.2a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8L4 10Z"/><line x1="5.5" y1="13.5" x2="18.5" y2="13.5"/><line x1="6.5" y1="16.5" x2="17.5" y2="16.5"/></svg></span>Rótulo</div>
+    <nav class="tabs" id="tabnav">
+      <button data-tab="overview" class="active">Visão geral</button>
+      <button data-tab="admin">Painel de preços</button>
+      <button data-tab="labels">Etiqueta eletrônica</button>
+      <button data-tab="battery">Baterias<span class="nav-badge" id="battNavBadge" style="display:none;"></span></button>
+      <button data-tab="calc">Economia</button>
+    </nav>
+    <button class="theme-toggle" id="themeToggle">Modo claro</button>
+  </div>
+</header>
+
+<!-- ============ OVERVIEW ============ -->
+<section class="view active" id="view-overview">
+
+  <div class="hero-band">
+    <span class="eyebrow accent">PROTÓTIPO · ETIQUETAS ELETRÔNICAS + PRECIFICAÇÃO</span>
+    <h1>Cada etiqueta da loja.<br>Atualizada em segundos.</h1>
+    <p class="lede">Um painel só para trocar preço e nome de produto em toda a rede — com histórico completo, motor de margem automático e etiquetas que sincronizam sozinhas.</p>
+    <div class="cta-row">
+      <button class="btn btn-primary" data-goto="admin">Abrir painel de preços</button>
+      <button class="btn" data-goto="labels">Ver etiqueta eletrônica ↓</button>
+    </div>
+
+    <div class="hero-stage">
+      <div class="hero-tilt" id="heroTilt">
+        <div class="hero-visual-glow">
+          <div class="hero-eink-stack">
+            <div class="eink ghost"><div class="e-name">&nbsp;</div></div>
+            <div class="eink" id="heroLabel">
+              <div class="e-tag">OFERTA · -6%</div>
+              <div class="e-top"><span class="e-top-cat"><span class="cat-chip" style="background:#B8863A;">🌾</span> Mercearia</span><span class="e-batt"><span class="batt-icon" style="--p:76%;"><span class="batt-fill"></span></span>76%</span></div>
+              <div class="e-name">Café Torrado 500g</div>
+              <div class="e-unit">preço por un</div>
+              <div class="e-price drop">R$ 16<span class="cents">,90</span></div>
+              <div class="e-foot"><div class="e-bars" id="heroBars"></div><span class="e-sync">sinc. agora</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-cue"></div>
+  </div>
+
+  <div class="band">
+    <div class="stat-strip reveal">
+      <div class="stat"><div class="stat-num tab-num">2,3s</div><div class="stat-lbl">para atualizar 1 etiqueta na loja toda</div></div>
+      <div class="stat"><div class="stat-num tab-num">R$ 24k</div><div class="stat-lbl">economia anual só em papel e tinta</div></div>
+      <div class="stat"><div class="stat-num tab-num">100%</div><div class="stat-lbl">histórico de preços auditável</div></div>
+      <div class="stat"><div class="stat-num tab-num">0</div><div class="stat-lbl">divergências gôndola × caixa</div></div>
+    </div>
+  </div>
+
+  <div class="band band-alt">
+    <div class="section-title reveal">
+      <h2>Etiqueta de papel custa mais do que parece</h2>
+      <p>Redes de grande porte trocam até 40.000 etiquetas por mês. Isso é tempo de equipe, risco de multa e reação lenta a qualquer mudança de preço.</p>
+    </div>
+    <div class="compare-row reveal">
+      <div class="card neg">
+        <span class="tag">HOJE</span>
+        <h3>Precificação manual</h3>
+        <ul>
+          <li>Funcionário imprime, corta e fixa cada etiqueta na gôndola</li>
+          <li>Preço da gôndola pode divergir do caixa — risco de autuação Procon/Ipem</li>
+          <li>Promoções relâmpago levam horas para valer em loja</li>
+          <li>Sem histórico central: reconstruir uma mudança de preço é manual</li>
+        </ul>
+      </div>
+      <div class="card pos">
+        <span class="tag">COM RÓTULO</span>
+        <h3>Precificação centralizada</h3>
+        <ul>
+          <li>Um clique atualiza a etiqueta eletrônica em toda a loja</li>
+          <li>Gôndola e caixa sempre no mesmo preço — sincronização automática</li>
+          <li>Motor de margem sugere o preço ideal e alerta abaixo do mínimo</li>
+          <li>Todo ajuste fica registrado: valor, motivo, responsável e data</li>
+          <li>Nível de bateria de cada etiqueta monitorado remotamente, com alerta antes de acabar</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="feature-band reveal">
+    <div class="f-text">
+      <span class="eyebrow accent">MOTOR DE PRECIFICAÇÃO</span>
+      <h3>A margem ideal, calculada sozinha.</h3>
+      <p>Defina a margem líquida alvo por categoria de produto — e personalize produto a produto quando quiser — e o motor sugere o preço de venda automaticamente, com arredondamento comercial e alerta antes de vender abaixo do mínimo.</p>
+      <button class="btn btn-sm" data-goto="admin">Ver motor de margem →</button>
+    </div>
+    <div class="f-visual">
+      <div class="f-formula"><span class="v1">preço</span> <span class="op">=</span> custo <span class="op">÷</span> (1 <span class="op">−</span> <span class="v2">margem</span>)</div>
+    </div>
+  </div>
+
+  <div class="feature-band rev reveal">
+    <div class="f-text">
+      <span class="eyebrow accent">HISTÓRICO E AUDITORIA</span>
+      <h3>Toda mudança de preço, registrada.</h3>
+      <p>Produto, valor anterior, novo valor, responsável e motivo — cada alteração vira um registro pronto para consulta, sem depender de planilha ou memória de quem mexeu no preço.</p>
+      <button class="btn btn-sm" data-goto="admin">Ver histórico →</button>
+    </div>
+    <div class="f-visual"><div class="f-num accent">100<span class="unit">% auditável</span></div></div>
+  </div>
+
+  <div class="feature-band reveal">
+    <div class="f-text">
+      <span class="eyebrow accent">MONITORAMENTO DE BATERIA</span>
+      <h3>A bateria de cada etiqueta, à vista o tempo todo.</h3>
+      <p>O sistema lê remotamente o nível de bateria de cada etiqueta e avisa antes de qualquer uma apagar — sem precisar passar corredor por corredor conferindo uma a uma.</p>
+      <button class="btn btn-sm" data-goto="battery">Ver monitoramento →</button>
+    </div>
+    <div class="f-visual"><div class="f-num accent">0<span class="unit">visitas à loja p/ checar bateria</span></div></div>
+  </div>
+
+  <div class="feature-band rev reveal">
+    <div class="f-text">
+      <span class="eyebrow accent">ECONOMIA</span>
+      <h3>Papel some da conta.</h3>
+      <p>40.000 etiquetas por mês, a R$ 0,05 cada, são R$ 24.000 por ano só em papel e tinta — fora o tempo de equipe. Simule seu próprio cenário e veja o payback.</p>
+      <button class="btn btn-sm" data-goto="calc">Abrir calculadora →</button>
+    </div>
+    <div class="f-visual">
+      <div style="text-align:center;">
+        <span class="f-num strike">R$ 24.000/ano</span>
+        <div class="f-num money" style="margin-top:6px;">R$ 0</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cta-close">
+    <span class="eyebrow accent">EXPERIMENTE O PROTÓTIPO</span>
+    <h2 style="margin-top:16px;">Edite um preço. Veja tudo se atualizar sozinho.</h2>
+    <div class="cta-row">
+      <button class="btn btn-primary" data-goto="admin">Abrir painel de preços</button>
+      <button class="btn" data-goto="labels">Ver etiquetas eletrônicas</button>
+    </div>
+  </div>
+
+  <footer class="proto-foot">
+    <span>Protótipo interativo — dados ilustrativos, não vinculantes.</span>
+    <span>Rótulo · plataforma de etiquetas eletrônicas &amp; precificação</span>
+  </footer>
+</section>
+
+<!-- ============ ADMIN ============ -->
+<section class="view" id="view-admin">
+  <div class="shell app-view">
+    <div class="view-head">
+      <h2>Painel de preços</h2>
+      <div class="eyebrow" id="lastSyncLabel">sincronizado agora</div>
+    </div>
+    <p class="view-sub">Clique no nome ou no preço de um produto para editar. Use <b>Sugerir preço</b> para aplicar o motor de margem automática. Toda alteração aparece na etiqueta eletrônica e fica registrada no histórico.</p>
+
+    <div class="card" style="padding:22px 24px;margin-bottom:20px;">
+      <h3 style="font-size:1.05rem;">Margens por categoria</h3>
+      <p style="color:var(--ink-secondary);font-size:.83rem;margin:4px 0 14px;max-width:70ch;">Margem líquida padrão aplicada a todos os produtos da categoria. Na tabela abaixo, qualquer produto pode sobrescrever esse valor com uma margem específica.</p>
+      <div class="cat-margin-grid" id="catMarginGrid"></div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="card kpi"><div class="k-lbl">SKUs no protótipo</div><div class="k-val" id="kpiSkus">—</div></div>
+      <div class="card kpi"><div class="k-lbl">Preço médio</div><div class="k-val" id="kpiAvg">—</div></div>
+      <div class="card kpi"><div class="k-lbl">Margem média</div><div class="k-val" id="kpiMargin">—</div></div>
+      <div class="card kpi"><div class="k-lbl">Abaixo da margem mínima</div><div class="k-val alert" id="kpiAlert">—</div></div>
+    </div>
+
+    <div class="toolbar">
+      <input type="search" id="prodSearch" placeholder="Buscar produto ou categoria…" />
+      <button class="btn btn-sm" id="openHistoryAll">Ver histórico completo</button>
+    </div>
+
+    <div class="table-wrap">
+      <table class="pricing">
+        <thead>
+          <tr>
+            <th></th>
+            <th>Produto</th>
+            <th>Custo</th>
+            <th>Margem alvo</th>
+            <th>Preço atual</th>
+            <th>Margem atual</th>
+            <th>Ação</th>
+          </tr>
+        </thead>
+        <tbody id="pricingBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LABELS ============ -->
+<section class="view" id="view-labels">
+  <div class="shell app-view">
+    <div class="view-head">
+      <div>
+        <h2>Etiqueta eletrônica</h2>
+        <p class="view-sub" style="margin-bottom:0;">Vitrine simulada da gôndola. Mude um preço no <button class="link" data-goto="admin">painel de preços</button> e observe a etiqueta se atualizar sozinha. Cada etiqueta mostra seu nível de bateria — acompanhe todas em <button class="link" data-goto="battery">monitoramento de bateria</button>.</p>
+      </div>
+      <div class="eyebrow" id="labelSyncLabel">4 pontos de acesso · loja online</div>
+    </div>
+    <div class="shelf-rack" style="margin-top:28px;"><div class="shelf-grid" id="shelfGrid"></div></div>
+  </div>
+</section>
+
+<!-- ============ BATTERY ============ -->
+<section class="view" id="view-battery">
+  <div class="shell app-view">
+    <div class="view-head">
+      <div>
+        <h2>Monitoramento de bateria</h2>
+        <p class="view-sub" style="margin-bottom:0;">Leitura remota do nível de bateria de cada etiqueta eletrônica, direto do sistema — sem precisar passar loja a loja. Etiquetas com bateria crítica entram automaticamente na lista de troca.</p>
+      </div>
+      <button class="btn btn-sm" id="battRefresh">Simular novas leituras</button>
+    </div>
+
+    <div class="kpi-row" style="margin-top:24px;">
+      <div class="card kpi"><div class="k-lbl">Etiquetas monitoradas</div><div class="k-val" id="battKpiTotal">—</div></div>
+      <div class="card kpi"><div class="k-lbl">Bateria média</div><div class="k-val" id="battKpiAvg">—</div></div>
+      <div class="card kpi"><div class="k-lbl">Bateria baixa</div><div class="k-val" id="battKpiLow">—</div></div>
+      <div class="card kpi"><div class="k-lbl">Crítica — trocar já</div><div class="k-val alert" id="battKpiCrit">—</div></div>
+    </div>
+
+    <div class="card batt-alert-banner" id="battAlertBanner" style="display:none;padding:16px 20px;margin-bottom:20px;"></div>
+
+    <div class="table-wrap">
+      <table class="pricing">
+        <thead>
+          <tr>
+            <th></th>
+            <th>Etiqueta</th>
+            <th>Nível</th>
+            <th>Status</th>
+            <th>Última leitura</th>
+            <th>Ação</th>
+          </tr>
+        </thead>
+        <tbody id="batteryBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CALC ============ -->
+<section class="view" id="view-calc">
+  <div class="shell app-view">
+    <div class="view-head"><h2>Calculadora de economia</h2></div>
+    <p class="view-sub">Baseado no estudo de viabilidade da rede: loja de grande porte, 8.000 posições de preço em gôndola. Ajuste as premissas e compare os cenários.</p>
+
+    <div class="calc-grid">
+      <div>
+        <div class="card" style="padding:22px;">
+          <div class="scenario-toggle">
+            <button class="active" data-scenario="conservador">Conservador</button>
+            <button data-scenario="realista">Realista</button>
+          </div>
+
+          <div class="field"><label>SKUs em gôndola <b id="v_skus">8.000</b></label><input type="range" id="in_skus" min="1000" max="20000" step="500" value="8000"></div>
+          <div class="field"><label>Etiquetas de papel trocadas / mês <b id="v_qtd">40.000</b></label><input type="range" id="in_qtd" min="5000" max="80000" step="1000" value="40000"></div>
+          <div class="field"><label>Custo por etiqueta de papel <b id="v_papel">R$ 0,05</b></label><input type="range" id="in_papel" min="0.02" max="0.15" step="0.01" value="0.05"></div>
+          <div class="field"><label>Preço médio por etiqueta eletrônica <b id="v_dev">R$ 55,00</b></label><input type="range" id="in_dev" min="20" max="120" step="5" value="55"></div>
+          <div class="field"><label>Implantação, base stations e treinamento <b id="v_setup">R$ 90.000</b></label><input type="range" id="in_setup" min="20000" max="200000" step="5000" value="90000"></div>
+          <div class="field"><label>Custo recorrente anual (licença + suporte) <b id="v_rec">R$ 52.000</b></label><input type="range" id="in_rec" min="10000" max="150000" step="1000" value="52000"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="calc-stats">
+          <div class="stat"><div class="stat-num tab-num" id="c_invest">—</div><div class="stat-lbl">Investimento inicial</div></div>
+          <div class="stat"><div class="stat-num tab-num" id="c_payback">—</div><div class="stat-lbl">Payback estimado</div></div>
+          <div class="stat"><div class="stat-num tab-num" id="c_liquida">—</div><div class="stat-lbl">Economia líquida / ano</div></div>
+          <div class="stat"><div class="stat-num tab-num" id="c_5anos">—</div><div class="stat-lbl">Resultado acumulado em 5 anos</div></div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="chart-legend">
+            <span><i style="background:var(--accent)"></i>Resultado acumulado positivo</span>
+            <span><i style="background:var(--red)"></i>Ainda no investimento</span>
+          </div>
+          <div id="chartHost" style="position:relative;"></div>
+          <div class="chart-note" id="chartNote"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <h3 style="font-size:1.05rem;" id="drawerTitle">Histórico de preços</h3>
+    <button class="btn btn-ghost btn-sm" id="drawerClose">Fechar ✕</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ================= STATE ================= */
+var MARGEM_MINIMA = 0.15;
+var BATERIA_CRITICA = 15;
+var BATERIA_BAIXA = 35;
+
+/* margem líquida padrão por categoria — usada pelo motor de precificação sempre que
+   o produto não tiver uma margem específica definida (p.margemOverride) */
+var categoryMargins = {
+  "Mercearia": 0.22, "Laticínios": 0.18, "Limpeza": 0.28, "Bebidas": 0.24,
+  "Higiene": 0.26, "Açougue": 0.20, "Hortifruti": 0.30
+};
+
+var products = [
+  { id:1, nome:"Arroz Branco Tipo 1 5kg", categoria:"Mercearia", unidade:"kg", custo:18.40, margemOverride:null, precoAtual:22.90, precoAnterior:24.50,
+    bateria:82, bateriaData:"2026-08-10",
+    hist:[ {data:"2026-07-02", de:23.90, para:24.50, quem:"Ana Ribeiro (Gerente)", motivo:"Reajuste de fornecedor"} ] },
+  { id:2, nome:"Feijão Carioca 1kg", categoria:"Mercearia", unidade:"un", custo:6.20, margemOverride:null, precoAtual:8.30, precoAnterior:8.30,
+    bateria:91, bateriaData:"2026-08-11",
+    hist:[ {data:"2026-06-18", de:7.90, para:8.30, quem:"Sistema (automático)", motivo:"Precificação automática (margem 25%)"} ] },
+  { id:3, nome:"Óleo de Soja 900ml", categoria:"Mercearia", unidade:"un", custo:5.80, margemOverride:null, precoAtual:6.35, precoAnterior:6.35,
+    bateria:34, bateriaData:"2026-08-09",
+    hist:[ {data:"2026-07-11", de:6.90, para:6.35, quem:"Carlos Mendes (Compras)", motivo:"Ajuste manual — concorrência"} ] },
+  { id:4, nome:"Leite Integral 1L", categoria:"Laticínios", unidade:"un", custo:4.10, margemOverride:null, precoAtual:4.60, precoAnterior:4.60,
+    bateria:12, bateriaData:"2026-08-11",
+    hist:[ {data:"2026-07-28", de:4.99, para:4.60, quem:"Sistema (automático)", motivo:"Precificação automática (margem 18%)"} ] },
+  { id:5, nome:"Café Torrado 500g", categoria:"Mercearia", unidade:"un", custo:12.90, margemOverride:0.30, precoAtual:16.90, precoAnterior:16.90,
+    bateria:76, bateriaData:"2026-08-08",
+    hist:[ {data:"2026-06-30", de:15.90, para:16.90, quem:"Ana Ribeiro (Gerente)", motivo:"Reajuste de fornecedor"} ] },
+  { id:6, nome:"Sabão em Pó 1,6kg", categoria:"Limpeza", unidade:"un", custo:14.50, margemOverride:null, precoAtual:17.90, precoAnterior:17.90,
+    bateria:65, bateriaData:"2026-08-10",
+    hist:[ {data:"2026-07-05", de:18.90, para:17.90, quem:"Carlos Mendes (Compras)", motivo:"Promoção de 15 dias"} ] },
+  { id:7, nome:"Refrigerante Cola 2L", categoria:"Bebidas", unidade:"un", custo:6.90, margemOverride:null, precoAtual:8.50, precoAnterior:8.50,
+    bateria:8, bateriaData:"2026-08-11",
+    hist:[ {data:"2026-07-20", de:8.90, para:8.50, quem:"Sistema (automático)", motivo:"Precificação automática (margem 24%)"} ] },
+  { id:8, nome:"Papel Higiênico 12un", categoria:"Higiene", unidade:"pct", custo:19.80, margemOverride:null, precoAtual:22.90, precoAnterior:24.90,
+    bateria:45, bateriaData:"2026-08-09",
+    hist:[ {data:"2026-07-15", de:24.90, para:24.90, quem:"Ana Ribeiro (Gerente)", motivo:"Cadastro inicial"} ] },
+  { id:9, nome:"Filé de Frango Congelado 1kg", categoria:"Açougue", unidade:"kg", custo:11.20, margemOverride:null, precoAtual:13.90, precoAnterior:13.90,
+    bateria:95, bateriaData:"2026-08-07",
+    hist:[ {data:"2026-06-22", de:12.90, para:13.90, quem:"Carlos Mendes (Compras)", motivo:"Reajuste de fornecedor"} ] },
+  { id:10, nome:"Banana Prata kg", categoria:"Hortifruti", unidade:"kg", custo:3.40, margemOverride:0.35, precoAtual:5.20, precoAnterior:5.90,
+    bateria:27, bateriaData:"2026-08-10",
+    hist:[ {data:"2026-08-01", de:5.90, para:5.20, quem:"Sistema (automático)", motivo:"Precificação automática (margem 35%)"} ] }
+];
+
+function fmtBRL(v){ return "R$ " + v.toLocaleString("pt-BR", {minimumFractionDigits:2, maximumFractionDigits:2}); }
+function fmtPct(v){ return (v*100).toLocaleString("pt-BR", {maximumFractionDigits:1}) + "%"; }
+function margemAtual(p){ return (p.precoAtual - p.custo) / p.precoAtual; }
+function margemEfetiva(p){ return p.margemOverride != null ? p.margemOverride : (categoryMargins[p.categoria] != null ? categoryMargins[p.categoria] : 0.20); }
+function round90(v){ var c = Math.ceil(v); var r = c - 0.10; return r < v ? c + 0.90 : r; }
+function sugerido(p){ return round90(p.custo / (1 - margemEfetiva(p))); }
+function hoje(){ var d = new Date(); return d.toISOString().slice(0,10); }
+function escapeHtml(s){ return s.replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+var categoryIcons = {
+  "Mercearia": "🌾", "Laticínios": "🥛", "Limpeza": "🧴", "Bebidas": "🥤",
+  "Higiene": "🧻", "Açougue": "🥩", "Hortifruti": "🥬"
+};
+function catIcon(cat){ return categoryIcons[cat] || "🛒"; }
+var categoryColors = {
+  "Mercearia": "#B8863A", "Laticínios": "#3E7CAE", "Limpeza": "#1F8F86", "Bebidas": "#D97B22",
+  "Higiene": "#9C63B0", "Açougue": "#8C3A2B", "Hortifruti": "#1C9950"
+};
+function catChip(cat, size){ return '<span class="cat-chip'+(size==="lg"?" lg":"")+'" style="background:'+(categoryColors[cat]||"#6E6E73")+';">'+catIcon(cat)+'</span>'; }
+function battStatus(p){ if(p.bateria <= BATERIA_CRITICA) return "crit"; if(p.bateria <= BATERIA_BAIXA) return "low"; return "ok"; }
+function battIconHtml(p){ return '<span class="batt-icon '+battStatus(p)+'" style="--p:'+Math.max(6,p.bateria)+'%;"><span class="batt-fill"></span></span>'; }
+function diasDesde(dataStr){
+  var d1 = new Date(dataStr+"T00:00:00");
+  var d0 = new Date(hoje()+"T00:00:00");
+  var diff = Math.round((d0-d1)/86400000);
+  if(diff<=0) return "hoje";
+  if(diff===1) return "há 1 dia";
+  return "há "+diff+" dias";
+}
+
+/* ================= TABS ================= */
+var tabButtons = document.querySelectorAll("nav.tabs button");
+var views = document.querySelectorAll("section.view");
+function goto(tab){
+  tabButtons.forEach(function(b){ b.classList.toggle("active", b.dataset.tab === tab); });
+  views.forEach(function(v){ v.classList.toggle("active", v.id === "view-" + tab); });
+  window.scrollTo({top:0, behavior:"instant"});
+}
+tabButtons.forEach(function(b){ b.addEventListener("click", function(){ goto(b.dataset.tab); }); });
+document.querySelectorAll("[data-goto]").forEach(function(b){ b.addEventListener("click", function(){ goto(b.dataset.goto); }); });
+
+/* ================= THEME ================= */
+var themeBtn = document.getElementById("themeToggle");
+function applyTheme(t){
+  document.documentElement.setAttribute("data-theme", t);
+  themeBtn.textContent = (t === "dark") ? "Modo claro" : "Modo escuro";
+}
+var savedTheme = null;
+try { savedTheme = localStorage.getItem("rotulo-theme"); } catch(e){}
+applyTheme(savedTheme || "dark");
+themeBtn.addEventListener("click", function(){
+  var current = document.documentElement.getAttribute("data-theme");
+  var next = current === "dark" ? "light" : "dark";
+  applyTheme(next);
+  try { localStorage.setItem("rotulo-theme", next); } catch(e){}
+});
+
+/* ================= HERO TILT + REVEAL ================= */
+var heroTilt = document.getElementById("heroTilt");
+var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(heroTilt && !reduceMotion){
+  var heroStage = document.querySelector(".hero-stage");
+  heroStage.addEventListener("mousemove", function(e){
+    var r = heroStage.getBoundingClientRect();
+    var px = (e.clientX - r.left) / r.width - 0.5;
+    var py = (e.clientY - r.top) / r.height - 0.5;
+    heroTilt.style.transform = "rotateY(" + (px*14) + "deg) rotateX(" + (py*-14) + "deg)";
+  });
+  heroStage.addEventListener("mouseleave", function(){ heroTilt.style.transform = "rotateY(0deg) rotateX(0deg)"; });
+}
+
+if("IntersectionObserver" in window){
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); } });
+  }, {threshold:.15});
+  document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+} else {
+  document.querySelectorAll(".reveal").forEach(function(el){ el.classList.add("in"); });
+}
+
+/* ================= ADMIN TABLE ================= */
+var pricingBody = document.getElementById("pricingBody");
+var searchInput = document.getElementById("prodSearch");
+var filterTerm = "";
+
+function renderAdmin(){
+  var rows = products.filter(function(p){
+    if(!filterTerm) return true;
+    var t = filterTerm.toLowerCase();
+    return p.nome.toLowerCase().indexOf(t) > -1 || p.categoria.toLowerCase().indexOf(t) > -1;
+  });
+
+  pricingBody.innerHTML = rows.map(function(p){
+    var m = margemAtual(p);
+    var low = m < MARGEM_MINIMA;
+    return '<tr data-id="'+p.id+'">' +
+      '<td><span class="sync-dot" data-role="dot"></span></td>' +
+      '<td><span class="prod-name" data-role="name" contenteditable="false" spellcheck="false">'+escapeHtml(p.nome)+'</span><span class="prod-cat">'+catIcon(p.categoria)+' '+p.categoria+'</span></td>' +
+      '<td class="tab-num">'+fmtBRL(p.custo)+'</td>' +
+      '<td>'+marginCellHtml(p)+'</td>' +
+      '<td class="price-edit" data-role="price" contenteditable="false" spellcheck="false">'+fmtBRL(p.precoAtual)+'</td>' +
+      '<td><span class="margin-pill '+(low?'margin-low':'margin-ok')+'">'+fmtPct(m)+(low?' ⚠':'')+'</span></td>' +
+      '<td><div class="row-actions">' +
+        '<button class="btn btn-sm" data-role="suggest">Sugerir preço</button>' +
+        '<button class="btn btn-sm btn-ghost" data-role="hist">Histórico</button>' +
+      '</div></td>' +
+    '</tr>';
+  }).join("");
+
+  renderKPIs();
+  renderCategoryMargins();
+}
+
+function marginCellHtml(p){
+  var catMargin = categoryMargins[p.categoria] != null ? categoryMargins[p.categoria] : 0.20;
+  if(p.margemOverride != null){
+    return '<div class="margin-cell"><div class="margin-override-row">' +
+      '<input type="number" class="margin-input" data-role="marginOverrideInput" value="'+Math.round(p.margemOverride*100)+'" min="1" max="80">%' +
+      '</div><button class="margin-reset" data-role="resetMargin" title="Voltar a usar a margem da categoria">↺ usar categoria ('+Math.round(catMargin*100)+'%)</button></div>';
+  }
+  return '<div class="margin-cell"><span class="margin-cat-val">'+Math.round(catMargin*100)+'%<span class="margin-cat-tag">categoria</span></span>' +
+    '<button class="margin-override-btn" data-role="setOverrideMargin">Definir específica</button></div>';
+}
+
+function renderCategoryMargins(){
+  var host = document.getElementById("catMarginGrid");
+  if(!host) return;
+  var cats = Object.keys(categoryMargins);
+  host.innerHTML = cats.map(function(cat){
+    var inCat = products.filter(function(p){ return p.categoria === cat; });
+    var overrideCount = inCat.filter(function(p){ return p.margemOverride != null; }).length;
+    return '<div class="cat-margin-item" data-cat="'+escapeHtml(cat)+'">' +
+      '<div class="cm-name">'+catChip(cat,"lg")+' '+escapeHtml(cat)+'</div>' +
+      '<div class="cm-count">'+inCat.length+' produto'+(inCat.length===1?'':'s')+(overrideCount ? ' · '+overrideCount+' com margem específica' : '')+'</div>' +
+      '<div class="cm-input-row"><input type="number" class="margin-input" data-role="categoryMarginInput" value="'+Math.round(categoryMargins[cat]*100)+'" min="1" max="80">%</div>' +
+    '</div>';
+  }).join("");
+}
+
+function renderKPIs(){
+  document.getElementById("kpiSkus").textContent = products.length.toLocaleString("pt-BR");
+  var avg = products.reduce(function(s,p){ return s + p.precoAtual; },0) / products.length;
+  document.getElementById("kpiAvg").textContent = fmtBRL(avg);
+  var avgM = products.reduce(function(s,p){ return s + margemAtual(p); },0) / products.length;
+  document.getElementById("kpiMargin").textContent = fmtPct(avgM);
+  var alertCount = products.filter(function(p){ return margemAtual(p) < MARGEM_MINIMA; }).length;
+  document.getElementById("kpiAlert").textContent = alertCount;
+  document.getElementById("kpiAlert").classList.toggle("alert", alertCount > 0);
+}
+
+searchInput.addEventListener("input", function(){ filterTerm = searchInput.value; renderAdmin(); });
+
+/* commit price / name edits, propagate + history */
+function commitPriceChange(p, novoPreco, motivo, quem){
+  novoPreco = Math.round(novoPreco * 100) / 100;
+  if(novoPreco === p.precoAtual) return;
+  p.hist.unshift({ data: hoje(), de: p.precoAtual, para: novoPreco, quem: quem || "Usuário do painel", motivo: motivo || "Ajuste manual" });
+  p.precoAnterior = p.precoAtual;
+  p.precoAtual = novoPreco;
+  syncAll(p.id);
+}
+
+function syncAll(id){
+  renderAdmin();
+  renderShelf();
+  flashSync(id);
+  document.getElementById("lastSyncLabel").textContent = "sincronizado agora";
+}
+
+function flashSync(id){
+  var row = pricingBody.querySelector('tr[data-id="'+id+'"]');
+  if(row){ row.classList.add("flash"); setTimeout(function(){ row.classList.remove("flash"); }, 1100); }
+  var dot = row && row.querySelector('[data-role="dot"]');
+  if(dot){ dot.classList.add("syncing"); setTimeout(function(){ dot.classList.remove("syncing"); }, 900); }
+  var label = document.querySelector('.eink[data-id="'+id+'"]');
+  if(label){ label.classList.add("updating"); setTimeout(function(){ label.classList.remove("updating"); }, 900); }
+}
+
+pricingBody.addEventListener("click", function(e){
+  var tr = e.target.closest("tr"); if(!tr) return;
+  var id = Number(tr.dataset.id);
+  var p = products.find(function(x){ return x.id === id; });
+
+  if(e.target.dataset.role === "name" && e.target.getAttribute("contenteditable") !== "true"){
+    e.target.setAttribute("contenteditable", "true"); e.target.focus();
+    document.execCommand && document.execCommand("selectAll", false, null);
+  }
+  if(e.target.dataset.role === "price" && e.target.getAttribute("contenteditable") !== "true"){
+    e.target.setAttribute("contenteditable", "true");
+    e.target.textContent = p.precoAtual.toFixed(2).replace(".", ",");
+    e.target.focus();
+    document.execCommand && document.execCommand("selectAll", false, null);
+  }
+  if(e.target.dataset.role === "suggest"){
+    var novo = sugerido(p);
+    commitPriceChange(p, novo, "Precificação automática (margem "+Math.round(margemEfetiva(p)*100)+"%)", "Sistema (automático)");
+  }
+  if(e.target.dataset.role === "hist"){ openHistory(p); }
+  if(e.target.dataset.role === "setOverrideMargin"){
+    p.margemOverride = margemEfetiva(p);
+    renderAdmin();
+  }
+  if(e.target.dataset.role === "resetMargin"){
+    p.margemOverride = null;
+    renderAdmin();
+  }
+});
+
+pricingBody.addEventListener("blur", function(e){
+  if(e.target.dataset && e.target.dataset.role === "name"){
+    e.target.setAttribute("contenteditable", "false");
+    var tr = e.target.closest("tr"); var id = Number(tr.dataset.id);
+    var p = products.find(function(x){ return x.id === id; });
+    var novoNome = e.target.textContent.trim();
+    if(novoNome && novoNome !== p.nome){ p.nome = novoNome; syncAll(id); } else { renderAdmin(); }
+  }
+  if(e.target.dataset && e.target.dataset.role === "price"){
+    e.target.setAttribute("contenteditable", "false");
+    var tr2 = e.target.closest("tr"); var id2 = Number(tr2.dataset.id);
+    var p2 = products.find(function(x){ return x.id === id2; });
+    var raw = e.target.textContent.replace(/[^\d,.-]/g,"").replace(",", ".");
+    var val = parseFloat(raw);
+    if(!isNaN(val) && val > 0){ commitPriceChange(p2, val, "Ajuste manual", "Usuário do painel"); }
+    else { renderAdmin(); }
+  }
+}, true);
+
+pricingBody.addEventListener("keydown", function(e){
+  if(e.key === "Enter" && (e.target.dataset.role === "name" || e.target.dataset.role === "price")){
+    e.preventDefault(); e.target.blur();
+  }
+});
+
+pricingBody.addEventListener("change", function(e){
+  if(e.target.dataset.role === "marginOverrideInput"){
+    var tr = e.target.closest("tr"); var id = Number(tr.dataset.id);
+    var p = products.find(function(x){ return x.id === id; });
+    var v = parseFloat(e.target.value);
+    if(!isNaN(v) && v > 0 && v < 90){ p.margemOverride = v/100; renderAdmin(); }
+  }
+});
+
+document.getElementById("catMarginGrid").addEventListener("change", function(e){
+  if(e.target.dataset.role === "categoryMarginInput"){
+    var cat = e.target.closest(".cat-margin-item").dataset.cat;
+    var v = parseFloat(e.target.value);
+    if(!isNaN(v) && v > 0 && v < 90){ categoryMargins[cat] = v/100; renderAdmin(); }
+  }
+});
+
+/* history drawer */
+var drawer = document.getElementById("drawer");
+var drawerBackdrop = document.getElementById("drawerBackdrop");
+function openHistory(p){
+  document.getElementById("drawerTitle").textContent = p ? ("Histórico — " + p.nome) : "Histórico completo";
+  var entries = [];
+  var list = p ? [p] : products;
+  list.forEach(function(prod){
+    prod.hist.forEach(function(h){ entries.push(Object.assign({produto:prod.nome}, h)); });
+  });
+  entries.sort(function(a,b){ return a.data < b.data ? 1 : -1; });
+  document.getElementById("drawerBody").innerHTML = entries.map(function(h){
+    return '<div class="hist-item">' +
+      '<div class="h-top"><span>'+ (p ? "" : escapeHtml(h.produto)+" — ") +'<span class="h-old">'+fmtBRL(h.de)+'</span> → '+fmtBRL(h.para)+'</span><span>'+h.data+'</span></div>' +
+      '<div class="h-meta">'+escapeHtml(h.motivo)+' · '+escapeHtml(h.quem)+'</div>' +
+    '</div>';
+  }).join("") || '<p style="color:var(--muted);font-size:.85rem;">Sem alterações registradas.</p>';
+  drawer.classList.add("open"); drawerBackdrop.classList.add("open");
+}
+document.getElementById("openHistoryAll").addEventListener("click", function(){ openHistory(null); });
+document.getElementById("drawerClose").addEventListener("click", closeDrawer);
+drawerBackdrop.addEventListener("click", closeDrawer);
+function closeDrawer(){ drawer.classList.remove("open"); drawerBackdrop.classList.remove("open"); }
+
+/* ================= SHELF LABELS ================= */
+var shelfGrid = document.getElementById("shelfGrid");
+function renderShelf(){
+  shelfGrid.innerHTML = products.map(function(p){
+    var dropped = p.precoAtual < p.precoAnterior;
+    var pctOff = dropped ? Math.round((1 - p.precoAtual/p.precoAnterior) * 100) : 0;
+    var parts = p.precoAtual.toFixed(2).split(".");
+    return '<div class="eink" data-id="'+p.id+'">' +
+      (dropped ? '<div class="e-tag">OFERTA · -'+pctOff+'%</div>' : '') +
+      '<div class="e-top"><span class="e-top-cat">'+catChip(p.categoria)+' '+p.categoria+'</span><span class="e-batt">'+battIconHtml(p)+p.bateria+'%</span></div>' +
+      '<div class="e-name">'+escapeHtml(p.nome)+'</div>' +
+      '<div class="e-unit">preço por '+p.unidade+'</div>' +
+      '<div class="e-price'+(dropped?' drop':'')+'">R$ '+parts[0]+'<span class="cents">,'+parts[1]+'</span></div>' +
+      '<div class="e-foot"><div class="e-bars">'+barsHtml(p.id)+'</div><span class="e-sync">sinc. agora</span></div>' +
+    '</div>';
+  }).join("");
+}
+function barsHtml(seed){
+  var out = ""; for(var i=0;i<14;i++){ var h = 4 + ((seed*7+i*13)%10); out += '<span style="height:'+h+'px;"></span>'; } return out;
+}
+var heroBars = document.getElementById("heroBars");
+if(heroBars){ heroBars.innerHTML = barsHtml(5); }
+
+/* ================= BATTERY MONITORING ================= */
+var batteryBody = document.getElementById("batteryBody");
+function renderBattery(){
+  var sorted = products.slice().sort(function(a,b){ return a.bateria - b.bateria; });
+  var crit = products.filter(function(p){ return p.bateria <= BATERIA_CRITICA; });
+  var low = products.filter(function(p){ return p.bateria > BATERIA_CRITICA && p.bateria <= BATERIA_BAIXA; });
+  var avg = Math.round(products.reduce(function(s,p){ return s + p.bateria; },0) / products.length);
+
+  document.getElementById("battKpiTotal").textContent = products.length.toLocaleString("pt-BR");
+  document.getElementById("battKpiAvg").textContent = avg + "%";
+  document.getElementById("battKpiLow").textContent = low.length;
+  document.getElementById("battKpiCrit").textContent = crit.length;
+  document.getElementById("battKpiCrit").classList.toggle("alert", crit.length > 0);
+
+  var banner = document.getElementById("battAlertBanner");
+  if(crit.length > 0){
+    banner.style.display = "block";
+    banner.innerHTML = '<div style="display:flex;gap:10px;align-items:flex-start;">' +
+      '<span style="font-size:1.1rem;line-height:1.2;color:var(--red);">⚠</span>' +
+      '<div><b style="color:var(--red);">'+crit.length+' etiqueta'+(crit.length===1?'':'s')+' com bateria crítica</b>' +
+      '<p style="margin:4px 0 0;color:var(--ink-secondary);font-size:.86rem;">'+crit.map(function(p){ return escapeHtml(p.nome)+" ("+p.bateria+"%)"; }).join(", ")+' — recomendado trocar a bateria antes que a etiqueta apague.</p></div>' +
+    '</div>';
+  } else {
+    banner.style.display = "none";
+  }
+
+  batteryBody.innerHTML = sorted.map(function(p){
+    var st = battStatus(p);
+    var lbl = st === "crit" ? "Crítica — trocar" : st === "low" ? "Bateria baixa" : "Normal";
+    return '<tr data-id="'+p.id+'">' +
+      '<td>'+battIconHtml(p)+'</td>' +
+      '<td><span class="prod-name" style="cursor:default;">'+escapeHtml(p.nome)+'</span><span class="prod-cat">'+catIcon(p.categoria)+' '+p.categoria+'</span></td>' +
+      '<td class="tab-num"><b>'+p.bateria+'%</b></td>' +
+      '<td><span class="batt-pill '+st+'">'+lbl+'</span></td>' +
+      '<td class="tab-num" style="color:var(--ink-secondary);">'+diasDesde(p.bateriaData)+'</td>' +
+      '<td><button class="btn btn-sm" data-role="replaceBattery">Marcar bateria trocada</button></td>' +
+    '</tr>';
+  }).join("");
+
+  var navBadge = document.getElementById("battNavBadge");
+  if(crit.length > 0){ navBadge.textContent = crit.length; navBadge.style.display = "inline-block"; }
+  else { navBadge.style.display = "none"; }
+}
+
+batteryBody.addEventListener("click", function(e){
+  if(e.target.dataset.role === "replaceBattery"){
+    var tr = e.target.closest("tr"); var id = Number(tr.dataset.id);
+    var p = products.find(function(x){ return x.id === id; });
+    p.bateria = 100; p.bateriaData = hoje();
+    renderBattery(); renderShelf();
+  }
+});
+
+document.getElementById("battRefresh").addEventListener("click", function(){
+  products.forEach(function(p){
+    var delta = 1 + Math.floor(Math.random()*6);
+    p.bateria = Math.max(0, p.bateria - delta);
+    p.bateriaData = hoje();
+  });
+  renderBattery(); renderShelf();
+});
+
+/* ================= CALCULATOR ================= */
+var scenario = "conservador";
+var calcInputs = { skus:8000, qtd:40000, papel:0.05, dev:55, setup:90000, rec:52000 };
+
+var sliderMap = [
+  ["in_skus","v_skus","skus", function(v){ return Number(v).toLocaleString("pt-BR"); }],
+  ["in_qtd","v_qtd","qtd", function(v){ return Number(v).toLocaleString("pt-BR"); }],
+  ["in_papel","v_papel","papel", function(v){ return fmtBRL(Number(v)); }],
+  ["in_dev","v_dev","dev", function(v){ return fmtBRL(Number(v)); }],
+  ["in_setup","v_setup","setup", function(v){ return fmtBRL(Number(v)); }],
+  ["in_rec","v_rec","rec", function(v){ return fmtBRL(Number(v)); }]
+];
+sliderMap.forEach(function(m){
+  var el = document.getElementById(m[0]);
+  el.addEventListener("input", function(){
+    calcInputs[m[2]] = Number(el.value);
+    document.getElementById(m[1]).textContent = m[3](el.value);
+    renderCalc();
+  });
+});
+document.querySelectorAll(".scenario-toggle button").forEach(function(b){
+  b.addEventListener("click", function(){
+    scenario = b.dataset.scenario;
+    document.querySelectorAll(".scenario-toggle button").forEach(function(x){ x.classList.toggle("active", x===b); });
+    renderCalc();
+  });
+});
+
+function fmtBRLk(v){
+  var sign = v < 0 ? "-" : "";
+  var a = Math.abs(v);
+  if(a >= 1000) return sign + "R$ " + (a/1000).toLocaleString("pt-BR",{maximumFractionDigits:0}) + "k";
+  return sign + fmtBRL(a);
+}
+
+function computeCalc(){
+  var economiaPapelAnual = calcInputs.qtd * 12 * calcInputs.papel;
+  var maoDeObra = 30000 * (calcInputs.skus/8000);
+  var erros = 10000 * (calcInputs.skus/8000);
+  var ganhoMargem = scenario === "realista" ? 150000 * (calcInputs.skus/8000) : 0;
+  var totalEconomia = economiaPapelAnual + maoDeObra + erros + ganhoMargem;
+  var investimento = calcInputs.skus * calcInputs.dev + calcInputs.setup;
+  var economiaLiquida = totalEconomia - calcInputs.rec;
+  var payback = economiaLiquida > 0 ? investimento / economiaLiquida : Infinity;
+  var series = [];
+  for(var ano=0; ano<=5; ano++){ series.push(-investimento + economiaLiquida*ano); }
+  return { economiaPapelAnual:economiaPapelAnual, investimento:investimento, economiaLiquida:economiaLiquida, payback:payback, series:series };
+}
+
+function renderCalc(){
+  var r = computeCalc();
+  document.getElementById("c_invest").textContent = fmtBRLk(r.investimento);
+  document.getElementById("c_payback").textContent = isFinite(r.payback) ? r.payback.toLocaleString("pt-BR",{maximumFractionDigits:1}) + " anos" : "> 20 anos";
+  document.getElementById("c_liquida").textContent = fmtBRLk(r.economiaLiquida) + "/ano";
+  document.getElementById("c_5anos").textContent = fmtBRLk(r.series[5]);
+  document.getElementById("c_liquida").parentElement.querySelector(".stat-num").style.color = r.economiaLiquida >= 0 ? "" : "var(--red)";
+  document.getElementById("c_5anos").parentElement.querySelector(".stat-num").style.color = r.series[5] >= 0 ? "var(--accent)" : "var(--red)";
+  renderChart(r.series);
+  document.getElementById("chartNote").textContent = "Cenário " + scenario + " · investimento inicial recuperado em " + (isFinite(r.payback) ? r.payback.toLocaleString("pt-BR",{maximumFractionDigits:1}) + " anos" : "mais de 20 anos") + ". Linha acima de zero = dinheiro recuperado além do investimento.";
+}
+
+/* --- inline SVG chart: diverging area, red below zero / accent above --- */
+var chartHost = document.getElementById("chartHost");
+function renderChart(series){
+  var W = 560, H = 240, padL = 60, padR = 20, padT = 18, padB = 30;
+  var innerW = W - padL - padR, innerH = H - padT - padB;
+  var n = series.length;
+  var maxAbs = Math.max(Math.abs(Math.min.apply(null, series)), Math.abs(Math.max.apply(null, series)), 1);
+  var yZero = padT + innerH * (maxAbs / (2*maxAbs));
+  function x(i){ return padL + (innerW * i/(n-1)); }
+  function y(v){ return padT + innerH * (1 - (v + maxAbs) / (2*maxAbs)); }
+
+  var linePts = series.map(function(v,i){ return x(i) + "," + y(v); }).join(" ");
+  var areaPts = "M" + x(0) + "," + yZero + " L" + series.map(function(v,i){ return x(i)+","+y(v); }).join(" L") + " L" + x(n-1) + "," + yZero + " Z";
+
+  var gridLines = "";
+  for(var i=0;i<n;i++){
+    gridLines += '<line x1="'+x(i)+'" y1="'+padT+'" x2="'+x(i)+'" y2="'+(padT+innerH)+'" stroke="var(--border)" stroke-width="1"></line>';
+    gridLines += '<text x="'+x(i)+'" y="'+(H-8)+'" font-size="11" fill="var(--muted)" text-anchor="middle" font-family="var(--sans)">Ano '+i+'</text>';
+  }
+
+  var accent = getCss("--accent"), red = getCss("--red");
+  var gradId = "gradcalc";
+
+  var markers = series.map(function(v,i){
+    var col = v >= 0 ? accent : red;
+    return '<circle cx="'+x(i)+'" cy="'+y(v)+'" r="4" fill="'+col+'" stroke="var(--surface)" stroke-width="2" data-i="'+i+'" data-v="'+v+'" class="pt"></circle>';
+  }).join("");
+
+  var endLabel = series[n-1];
+  var endLabelCol = endLabel >= 0 ? accent : red;
+
+  chartHost.innerHTML =
+  '<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'" role="img" aria-label="Resultado financeiro acumulado ao longo de 5 anos">' +
+    '<defs>' +
+      '<linearGradient id="'+gradId+'" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0%" stop-color="'+accent+'" stop-opacity="0.30"/>' +
+        '<stop offset="'+(100*(yZero-padT)/innerH)+'%" stop-color="'+accent+'" stop-opacity="0.05"/>' +
+        '<stop offset="'+(100*(yZero-padT)/innerH)+'%" stop-color="'+red+'" stop-opacity="0.05"/>' +
+        '<stop offset="100%" stop-color="'+red+'" stop-opacity="0.30"/>' +
+      '</linearGradient>' +
+    '</defs>' +
+    gridLines +
+    '<line x1="'+padL+'" y1="'+yZero+'" x2="'+(padL+innerW)+'" y2="'+yZero+'" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="3,3"></line>' +
+    '<text x="'+(padL+innerW+2)+'" y="'+(yZero+3)+'" font-size="10" fill="var(--muted)" text-anchor="end" font-family="var(--sans)">R$ 0</text>' +
+    '<path d="'+areaPts+'" fill="url(#'+gradId+')" stroke="none"></path>' +
+    '<polyline points="'+linePts+'" fill="none" stroke="var(--ink-secondary)" stroke-width="2"></polyline>' +
+    markers +
+    '<text x="'+x(n-1)+'" y="'+(y(endLabel)-12)+'" font-size="12" font-weight="700" fill="'+endLabelCol+'" text-anchor="end" font-family="var(--sans)">'+fmtBRLk(endLabel)+'</text>' +
+  '</svg>' +
+  '<div class="tooltip" id="chartTip"></div>';
+
+  var tip = document.getElementById("chartTip");
+  chartHost.querySelectorAll(".pt").forEach(function(pt){
+    pt.addEventListener("mouseenter", function(e){
+      var v = Number(pt.dataset.v);
+      tip.textContent = "Ano " + pt.dataset.i + ": " + fmtBRL(v);
+      tip.classList.add("show");
+    });
+    pt.addEventListener("mousemove", function(e){
+      var rect = chartHost.getBoundingClientRect();
+      tip.style.left = (e.clientX - rect.left + 12) + "px";
+      tip.style.top = (e.clientY - rect.top - 10) + "px";
+    });
+    pt.addEventListener("mouseleave", function(){ tip.classList.remove("show"); });
+  });
+}
+function getCss(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+/* ================= INIT ================= */
+renderAdmin();
+renderShelf();
+renderBattery();
+renderCalc();
+
+})();
+</script>
